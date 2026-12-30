@@ -1,13 +1,10 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer"><meta name="description" content="按课件位置查看 36 条 AIGC 商业广告和 UGC 风格样片，预览、选片、导出清单。"><title>Day 03 · AIGC 商业广告选片</title><style>/*CSS*/</style></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer"><meta name="description" content="直接在课件画框里播放 36 条有声 AIGC 商业广告，选择并导出片单。"><title>Day 03 · AIGC 商业广告选片</title><style>/*CSS*/</style></head>
 <body>
-<header><div class="brand"><span class="day">DAY 03</span> <h1>讲师选片</h1><span class="mini" id="amount"></span></div>
-<div class="ctl"><a id="getVideoZip" href="https://github.com/jakob52123/day03-aigc-ad-picker/releases/download/v1.1.0/Day03-all-videos.zip" download="Day03-all-videos.zip" aria-label="一键下载全部视频，36 条有声 MP4 和离线选片页" title="下载 36 条有声 MP4 和离线选片页，解压后打开 Day03/index.html"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载全部视频<span>36 条 · ZIP</span></a><a id="saveHTML" href="./index.html" download="Day03-lecturer.html">下载网页 ↓</a><button id="origins">全部来源</button><button id="list">已选清单</button><button id="show" class="go">看课件效果 ↗</button></div></header>
-<div class="intro"><span><strong>每框三选一</strong>　按作品赞数排序 · 点封面或缩略图直接播放，点「选这条」确认</span><span>6 页共 12 个位置　·　在「已选清单」复制或导出，发回给课程制作人</span></div><nav aria-label="课件页码" id="pages"></nav>
-<div id="pagehead" class="line"></div>
-<main id="pool"></main>
-<section id="paper" hidden></section>
-<footer><div class="ctl"><span id="method"></span></div><div class="ctl"><button id="prev" title="方向键 ←">← 上一页</button><button id="next" title="方向键 →">下一页 →</button></div></footer>
+<header class="mast"><div class="titlebar"><div class="brand"><b>DAY 03</b><h1>商业广告</h1></div>
+<div class="controls"><button id="origins">全部来源</button><a id="saveHTML" href="./index.html" download="Day03-lecturer.html">下载网页</a><a id="getVideoZip" href="https://github.com/jakob52123/day03-aigc-ad-picker/releases/download/v2.0.0/Day03-all-videos.zip" download="Day03-all-videos.zip" aria-label="一键下载全部视频，36 条有声 MP4 和离线选片页" title="下载 36 条有声 MP4 和离线选片页，解压后打开 Day03/index.html"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载全部视频<span>36 条 · ZIP</span></a><button id="list">已选清单</button></div></div>
+<div class="pagination"><button id="prev" aria-label="上一页" title="上一页（←）">‹</button><nav id="pages" aria-label="课件页码"></nav><button id="next" aria-label="下一页" title="下一页（→）">›</button></div></header>
+<main id="workspace"><section id="paper" aria-label="课件放映区"></section><section id="pool" aria-label="本页候选"></section></main>
 <div id="message" role="status" aria-live="polite"></div>
 <dialog id="modal" aria-label="选片操作"><div class="line top"><strong id="title"></strong><div class="ctl" id="tools"></div><button id="close" aria-label="关闭">关闭 ×</button></div><div id="pan"></div></dialog>
 <dialog id="player" aria-label="看片"><div class="line top"><strong id="ptitle"></strong><button id="dismiss">返回 ×</button></div><div id="screen"></div></dialog>
