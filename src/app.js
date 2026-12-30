@@ -3,7 +3,7 @@ const {films,imgs,mode:version}=DATA, lite=version==='links', personal=version==
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
 const pages=[10,11,12,13,14,15,16,18],selectable=[10,13,14,15,16,18],slots=['A','B'];
 const P={10:'转化型广告',11:'三帧拆解',12:'形式总览',13:'产品展示',14:'卖点直推',15:'体验分享',16:'剧情演绎',18:'UGC 风格广告'};
-const tips={10:'左片看购买与到店，右片看新剧预约。预约提示在原帖文案里。',11:'按第 10 页左片截取。先看三张，再揭晓广告的下一步。',12:'这页是目录，点四种表现形式即可进入对应选片页。',13:'看产品本身。哪一条用画面就能让人感到它的质地、温度或重量？',14:'看卖点多久出现，学生看一遍能不能说出产品的好处。',15:'看使用前后有哪些变化。这里选的是用场景讲体验的 AI 广告。',16:'先停在情节转折前，猜一猜品牌要怎样进入故事。',18:'AI 生成的 UGC 风格样片。留意哪些动作让广告看起来像日常分享。'};
+const tips={10:'让学生找出画面里的行动提示。观众看完要买什么、去哪里搜、怎样参加活动？',11:'按第 10 页左片截取。先看三张，再揭晓广告的下一步。',12:'这页是目录，点四种表现形式即可进入对应选片页。',13:'看产品本身。哪一条用画面就能让人感到它的质地、温度或重量？',14:'看卖点多久出现，学生看一遍能不能说出产品的好处。',15:'看使用前后有哪些变化。这里选的是用场景讲体验的 AI 广告。',16:'先停在情节转折前，猜一猜品牌要怎样进入故事。',18:'AI 生成的 UGC 风格样片。留意哪些动作让广告看起来像日常分享。'};
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(2).padStart(5,'0'),img=path=>imgs[path]||path;
 const items=(p,k)=>films.filter(f=>f.page===p&&f.code[0]===k),get=(p,c)=>films.find(f=>f.page===p&&f.code===c);
@@ -55,7 +55,7 @@ function swap(k,code,autoplay=true){
  stop();view[n][k]=code;side(k);if(autoplay&&!lite)play($('#'+k+' video'),0)
 }
 function side(k){
- const el=$('#'+k),c=current(n,k),opts=items(n,k),title=n===10?(k==='A'?'下单与购买对照':'预约新剧'):(k==='A'?'国内候选':'海外候选');
+ const el=$('#'+k),c=current(n,k),opts=items(n,k),title=n===10?(k==='A'?'到店与下单':'抢购、搜索与抽免单'):(k==='A'?'国内候选':'海外候选');
  el.innerHTML='<div class="row"><h2><span class="label">'+k+' · '+(k==='A'?'左':'右')+'</span>'+title+'</h2><button class="pending"></button></div>'+video(c)+
  '<div class="bar"><div class="name"><b class="filmcode">'+c.code+'</b>'+esc(c.name)+'</div><button class="action"></button></div>'+
  '<div class="info"><span>'+esc(c.sell)+'</span><small class="nums">'+'<b>'+esc(c.likeText)+' 赞</b> · '+esc(c.source)+' · '+c.time+'</small></div>'+

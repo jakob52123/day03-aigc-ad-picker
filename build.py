@@ -21,6 +21,8 @@ def build():
             assert [f['code'] for f in group] == [side+str(i) for i in range(1, 4)]
             assert group == sorted(group, key=lambda f: -f['likes'])
     for f in films:
+        if f['page'] == 10 and f['code'].startswith('B'):
+            assert not re.search(r'预告片|预约新剧|漫剧|预约卡|新剧上线|续集预告', f['name'] + f['title'] + f['sell'])
         url = urlsplit(f['origin'])
         assert url.scheme == 'https' and url.netloc in {'www.douyin.com', 'www.youtube.com', 'www.bilibili.com'}
         assert re.fullmatch(r'[a-zA-Z0-9_-]+', f['id'])
@@ -33,6 +35,7 @@ def build():
     serialized = json.dumps(payload, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     text = read('layout.html').replace('/*CSS*/', read('style.css')).replace('/*APP*/', read('app.js')).replace('/*DATA*/', serialized)
     assert not re.search(r'file:/|/Users/|localhost|127\.0\.0\.1|figma\.com|data:(audio|video)/', text)
+    assert text.count('id="getVideoZip"') == 1 and '/Day03-all-videos.zip' in text
     (ROOT / 'index.html').write_text(text, encoding='utf-8')
     print('Built index.html with', len(films), 'film references and',len(imgs),'images')
 
