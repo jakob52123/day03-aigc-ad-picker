@@ -31,7 +31,11 @@ def build():
             assert len(f['frames']) == 3
         for name in [f['pic']] + [a[1] for a in f['frames']]:
             assert re.fullmatch(r'data:image/jpeg;base64,[a-zA-Z0-9+/=]+', imgs[name])
-    payload = dict(films=films, imgs=imgs, mode='links')
+    for f in films:
+        f['file'] = f"media/p{f['page']}{f['code']}.mp4"
+        mp4 = ROOT / f['file']
+        assert mp4.is_file() and mp4.stat().st_size > 1024, f"Missing media: {mp4}"
+    payload = dict(films=films, imgs=imgs, mode='web')
     serialized = json.dumps(payload, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     text = read('layout.html').replace('/*CSS*/', read('style.css')).replace('/*APP*/', read('app.js')).replace('/*DATA*/', serialized)
     assert not re.search(r'file:/|/Users/|localhost|127\.0\.0\.1|figma\.com|data:(audio|video)/', text)

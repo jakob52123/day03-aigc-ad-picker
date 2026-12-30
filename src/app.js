@@ -1,5 +1,7 @@
 'use strict';
-const {films,imgs,mode:version}=DATA, lite=version==='links', personal=version==='local';
+const {films,imgs}=DATA;
+const publicBase='https://jakob52123.github.io/day03-aigc-ad-picker/';
+const streamedURL = f => location.protocol==='file:' ? new URL(f.file, publicBase).href : f.file;
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
 const pages=[10,11,12,13,14,15,16,18],selectable=[10,13,14,15,16,18],slots=['A','B'];
 const P={10:'转化型广告',11:'三帧拆解',12:'形式总览',13:'产品展示',14:'卖点直推',15:'体验分享',16:'剧情演绎',18:'UGC 风格广告'};
@@ -7,7 +9,7 @@ const tips={10:'让学生找出画面里的行动提示。观众看完要买什�
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(2).padStart(5,'0'),img=path=>imgs[path]||path;
 const items=(p,k)=>films.filter(f=>f.page===p&&f.code[0]===k),get=(p,c)=>films.find(f=>f.page===p&&f.code===c);
-const picks={},view={},key=p=>'d03_shortlist_'+(personal?'local':'lecturer')+'_p'+p+'_r1',current=(p,k)=>get(p,view[p][k]),saved=(p,k)=>get(p,picks[p][k]);
+const picks={},view={},key=p=>'d03_shortlist_lecturer_p'+p+'_r1',current=(p,k)=>get(p,view[p][k]),saved=(p,k)=>get(p,picks[p][k]);
 const emptyText={11:'跟随 P10',12:'目录'},now=()=>selectable.reduce((sum,p)=>sum+slots.filter(k=>saved(p,k)).length,0);
 const loc=(p,k)=>(p===10?(k==='A'?'左框':'右框'):(k==='A'?'右侧第一框 · 国内':'右侧第二框 · 海外'));
 const nameOnly=f=>f.name.split('｜')[0],fn=f=>f.file.split('/').at(-1);
@@ -17,7 +19,6 @@ let n=10,flash,backup=false,project=false,mode='',mockPage=10,previewSaved=false
 function read(p,init=true){
  let d={};try{
   const old=localStorage.getItem(key(p));d=JSON.parse(old||'{}')||{};
-  if(!old&&personal&&p!==18){const prev=JSON.parse(localStorage.getItem('day03_ai_p'+p+'_v2')||'{}')||{};for(const k of slots){const a=items(p,k).find(f=>f.oldCode&&f.oldCode===prev[k]);if(a)d[k]=a.id}}
  }catch{}
  picks[p]={};if(init)view[p]={};
  for(const k of slots){const hit=items(p,k).find(f=>f.id===d[k]);if(hit)picks[p][k]=hit.code;if(init)view[p][k]=picks[p][k]||items(p,k)[0].code}
@@ -28,7 +29,7 @@ document.addEventListener('play',e=>{if(e.target.tagName==='VIDEO')stop(e.target
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 function tell(t){$('#message').textContent=t;clearTimeout(flash);flash=setTimeout(()=>$('#message').textContent='',2300)}
 function nav(){
- $('#amount').textContent='AIGC　/　'+films.length+' 条'+(lite?' · 来源版':' · 有声版');
+ $('#amount').textContent='AIGC　/　'+films.length+' 条'+' · 在线播放';
  $('#list').textContent='已选清单  '+now()+' / 12';
  $('#pages').innerHTML=pages.map(p=>{
  const done=picks[p]&&slots.filter(k=>saved(p,k)).length;
@@ -47,12 +48,51 @@ function choose(k){
  try{localStorage.setItem(key(n),JSON.stringify(Object.fromEntries(slots.map(z=>[z,saved(n,z)?.id]))));backup=false}catch{backup=true}
  mark(k);nav();tell(backup?'浏览器未允许本地保存，请导出清单':(remove?'已取消 ':'已保存 ' )+'P'+n+' · '+c.code+'  '+nameOnly(c));
 }
-const sourceLink=(f,stamp=0)=>{let u=f.direct||f.origin;if(stamp>0&&f.source==='YouTube')u+=(u.includes('?')?'&':'?')+'t='+Math.floor(stamp)+'s';if(stamp>0&&f.source==='B站')u+='?t='+Math.floor(stamp);return u};
-const video=f=>lite?'<a href="'+esc(sourceLink(f))+'" target="_blank" rel="noopener noreferrer" class="clip" data-site="'+esc(f.source)+'" aria-label="到'+esc(f.source)+'观看'+esc(f.name)+'"><img alt="'+esc(f.name)+'" src="'+img(f.pic)+'"></a>':'<video controls playsinline preload="metadata" aria-label="'+esc(f.name)+'" poster="'+img(f.pic)+'" src="'+esc(f.file)+'"></video>';
-function play(v,t){stop(v);const go=()=>{if(t!=null)v.currentTime=t;v.play().catch(e=>{if(e.name!=='AbortError')tell('请点播放器的播放键，或打开本地原片')})};if(t>0&&v.readyState===0){v.addEventListener('loadedmetadata',go,{once:true});v.load()}else go()}
+function video(f) {
+  return '<div class="film-player"><video controls playsinline preload="metadata" aria-label="'+esc(f.name)+'" poster="'+img(f.pic)+'" src="'+esc(streamedURL(f))+'"></video>'+
+    '<button class="start-film" aria-label="播放 '+esc(f.name)+'" title="播放"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4c0 .9 1 1.4 1.8 1l13.1-8.3c.7-.4.7-1.4 0-1.8L7.8 2.8c-.8-.5-1.8.1-1.8 1z"/></svg></button>'+
+    '<span class="loading-film" role="status">正在加载…</span><div class="play-error" role="alert">视频未加载完成<button class="retry-film">重新播放</button>'+
+    '<a href="'+esc(f.origin)+'" target="_blank" rel="noopener noreferrer">查看原帖 ↗</a></div></div>';
+}
+function play(v,t) {
+  if(!v)return;
+  stop(v);
+  const wrap=v.closest('.film-player');
+  if(v.error){wrap.classList.remove('failed');v.load()}
+  // Play in the click handler so mobile browsers retain the user's gesture.
+  if(t!=null) {
+    if(v.readyState>0 || t===0) v.currentTime=t;
+    else v.addEventListener('loadedmetadata',()=>{if(v.isConnected)v.currentTime=t},{once:true});
+  }
+  const promise=v.play();
+  if(promise)promise.catch(error=>{
+    if(!v.isConnected||error.name==='AbortError')return;
+    wrap.classList.remove('buffering');
+    if(error.name==='NotAllowedError'){wrap.classList.remove('started');return}
+    wrap.classList.add('failed');
+  });
+}
+document.addEventListener('click',e=>{
+  const start=e.target.closest('.start-film,.retry-film');
+  if(start)play(start.closest('.film-player').querySelector('video'),0);
+});
+for(const event of ['play','playing','waiting','canplay','ended','pause','error']) {
+  document.addEventListener(event, e=>{
+    const v=e.target;
+    if(v.tagName!=='VIDEO')return;
+    const wrap=v.closest('.film-player');
+    if(!wrap)return;
+    if(event==='playing'||event==='play')wrap.classList.add('started');
+    if(event==='ended')wrap.classList.remove('started');
+    if(event==='waiting'&&!v.paused)wrap.classList.add('buffering');
+    if(['playing','canplay','ended','pause','error'].includes(event))wrap.classList.remove('buffering');
+    if(event==='error')wrap.classList.add('failed');
+    if(event==='playing')wrap.classList.remove('failed');
+  },true);
+}
 function swap(k,code,autoplay=true){
  if(!get(n,code)||code[0]!==k)return;
- stop();view[n][k]=code;side(k);if(autoplay&&!lite)play($('#'+k+' video'),0)
+ stop();view[n][k]=code;side(k);if(autoplay)play($('#'+k+' video'),0)
 }
 function side(k){
  const el=$('#'+k),c=current(n,k),opts=items(n,k),title=n===10?(k==='A'?'到店与下单':'抢购、搜索与抽免单'):(k==='A'?'国内候选':'海外候选');
@@ -60,8 +100,8 @@ function side(k){
  '<div class="bar"><div class="name"><b class="filmcode">'+c.code+'</b>'+esc(c.name)+'</div><button class="action"></button></div>'+
  '<div class="info"><span>'+esc(c.sell)+'</span><small class="nums">'+'<b>'+esc(c.likeText)+' 赞</b> · '+esc(c.source)+' · '+c.time+'</small></div>'+
  '<p class="taste">'+esc(c.strength)+' <em>'+esc(c.caveat)+'</em></p><div class="grid '+(opts.length<5?'few':'')+'" style="--cols:'+opts.length+'">'+
- opts.map(f=>'<button data-id="'+f.code+'" title="查看 '+esc(f.name)+' · '+f.time+'" aria-label="查看 '+f.code+' '+esc(f.name)+'" class="'+(c===f?'on':'')+'"><img src="'+img(f.pic)+'" alt=""><span>'+f.code+'</span><b class="liketag">'+esc(f.likeText)+' 赞</b><strong>'+esc(nameOnly(f))+'<i class="order">'+f.time+'</i></strong></button>').join('')+'</div>'+
- '<div class="ctl">'+(lite?'<a class="primarylink" href="'+esc(sourceLink(c))+'" target="_blank" rel="noopener noreferrer">▶ 去'+esc(c.source)+'看原片 ↗</a><small>'+esc(c.cta)+'　'+fmt(c.cue)+'</small>':'<button class="jump">▶ '+esc(c.cta)+'　'+fmt(c.cue)+'</button><button class="again">从头看</button><a href="'+esc(c.origin)+'" target="_blank" rel="noopener noreferrer">来源 ↗</a>')+'</div>'+
+ opts.map(f=>'<button data-id="'+f.code+'" title="播放 '+esc(f.name)+' · '+f.time+'" aria-label="播放 '+f.code+' '+esc(f.name)+'" class="'+(c===f?'on':'')+'"><img src="'+img(f.pic)+'" alt=""><span>'+f.code+'</span><b class="liketag">'+esc(f.likeText)+' 赞</b><strong>'+esc(nameOnly(f))+'<i class="order">'+f.time+'</i></strong></button>').join('')+'</div>'+
+ '<div class="ctl"><button class="jump">▶ '+esc(c.cta)+'　'+fmt(c.cue)+'</button><button class="again">从头看</button><a class="original" href="'+esc(c.origin)+'" target="_blank" rel="noopener noreferrer">'+esc(c.source)+'原帖 ↗</a></div>'+
  '<details class="src"><summary>'+esc(c.proof)+' · '+esc(c.author)+'</summary><p><a href="'+esc(c.origin)+'" target="_blank" rel="noopener noreferrer">'+esc(c.title)+' ↗</a></p><p>'+esc(c.dim)+'　·　作品点赞量记录于 2026-12-30</p></details>';
  const v=el.querySelector('video');el.querySelector('.pending').onclick=()=>{if(saved(n,k))swap(k,saved(n,k).code,false)};
  el.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>swap(k,b.dataset.id));
@@ -107,9 +147,9 @@ function stage(p,wide=false,locked=false){
 function notes(p){
  if(p===11){
  const c=current(10,'A'),confirm=saved(10,'A')===c;
- return '<div class="smalllabel">P10 左框 · '+c.code+(confirm?' 已选':' 试放')+'</div><h3>'+esc(c.name)+'</h3><p>'+(lite?'按图中时间到来源页核对。每张图都可以单独保存。':'点图从这一帧开始播放。每张图都可以单独保存。')+'</p>'+
+ return '<div class="smalllabel">P10 左框 · '+c.code+(confirm?' 已选':' 试放')+'</div><h3>'+esc(c.name)+'</h3><p>'+'点图从这一帧开始播放。每张图都可以单独保存。'+'</p>'+
  c.frames.map(([t,f,cap])=>'<div class="snap"><button data-watch="'+c.id+'" data-seek="'+t+'"><img alt="从这里回放" src="'+img(f)+'"></button><div><b>'+fmt(t)+'</b><span>'+esc(cap)+'</span></div><a href="'+img(f)+'" download="P11-'+t+'s.jpg">存图 ↓</a></div>').join('')+
- '<div class="ctl asideactions"><button class="go" data-watch="'+c.id+'" data-seek="'+c.cue+'">'+(lite?'去看原片 ↗':'▶ 揭晓后续')+'</button><button data-page="10">换左片</button></div>'+(saved(10,'A')&&!confirm?'<p>清单保留了 '+saved(10,'A').code+'。<button data-restore="10">看已选</button></p>':'')
+ '<div class="ctl asideactions"><button class="go" data-watch="'+c.id+'" data-seek="'+c.cue+'">'+'▶ 揭晓后续'+'</button><button data-page="10">换左片</button></div>'+(saved(10,'A')&&!confirm?'<p>清单保留了 '+saved(10,'A').code+'。<button data-restore="10">看已选</button></p>':'')
  }
  if(p===12)return '<div class="smalllabel">P12 · 目录</div><h3>四种表现形式</h3><p>这页保留原稿。接下来每页都有国内、海外两组片子，点左侧标题或下方按钮换页。</p><div class="ctl">'+[13,14,15,16].map(p=>'<button data-page="'+p+'">'+P[p]+'　'+films.filter(f=>f.page===p).length+' 条</button>').join('')+'</div>';
  return '';
@@ -117,7 +157,7 @@ function notes(p){
 function draw(){
  stop();nav();document.title='P'+n+' '+P[n]+' · Day 03 AIGC 广告选片';
  const sel=selectable.includes(n);$('#pool').hidden=!sel;$('#paper').hidden=sel;
- $('#pagehead').innerHTML='<h2><b>P'+n+'</b>'+P[n]+'</h2><p class="hint">'+tips[n]+'</p><div class="buttonset">'+(n===10?'<button data-window="true">'+(lite?'车窗片来源 ↗':'看车窗片')+'</button><button data-page="11">查看三帧 →</button>':sel?'<button data-restore="'+n+'">回到已选</button>':'')+'</div>';
+ $('#pagehead').innerHTML='<h2><b>P'+n+'</b>'+P[n]+'</h2><p class="hint">'+tips[n]+'</p><div class="buttonset">'+(n===10?'<button data-window="true">'+'看车窗片'+'</button><button data-page="11">查看三帧 →</button>':sel?'<button data-restore="'+n+'">回到已选</button>':'')+'</div>';
  $('#pool').innerHTML=sel?'<section class="col" id="A"></section><section class="col" id="B"></section>':'';
  if(sel){$('#paper').replaceChildren();slots.forEach(side)}else $('#paper').innerHTML=stage(n)+'<aside>'+notes(n)+'</aside>';
  $('#prev').disabled=n<=10;$('#next').disabled=n>=18;
@@ -173,9 +213,9 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.page)go(+d.page);
  else if(d.back){const p=+d.back.slice(0,2),k=d.back[2];if(saved(p,k))view[p][k]=saved(p,k).code;go(p);$('#'+k).scrollIntoView({block:'nearest'})}
- else if(d.window){const f=films.find(x=>x.id==='7714778922872802575');if(f){swap('A',f.code);if(lite)window.open(f.origin,'_blank','noopener,noreferrer')}}
+ else if(d.window){const f=films.find(x=>x.id==='7714778922872802575');if(f){swap('A',f.code);}}
  else if(d.restore){let seen=false;const p=+d.restore;for(const k of slots)if(saved(p,k)){seen=true;view[p][k]=saved(p,k).code}if(seen)draw();else tell('本页还没有确认的片子')}
- else if(d.watch){const c=films.find(f=>f.id===d.watch);stop();if(lite){window.open(sourceLink(c,+d.seek),'_blank','noopener,noreferrer');return}$('#ptitle').textContent=c.name;$('#screen').innerHTML=video(c);$('#player').showModal();play($('#screen video'),+d.seek)}
+ else if(d.watch){const c=films.find(f=>f.id===d.watch);stop();$('#ptitle').textContent=c.name;$('#screen').innerHTML=video(c);$('#player').showModal();play($('#screen video'),+d.seek)}
  else if(d.format){project=d.format==='wide';projectPage(mockPage)}
  else if(d.step)projectPage(goBy(mockPage,+d.step));
  else if(d.toggle){previewSaved=!previewSaved;projectPage(mockPage)}
@@ -192,5 +232,5 @@ window.addEventListener('storage',e=>{for(const p of selectable)if(e.key===key(p
 const pageFromUrl=()=>Number(location.hash.replace(/^#p/i,''));
 window.addEventListener('hashchange',()=>{const p=pageFromUrl();if(p!==n&&pages.includes(p))go(p)});
 if(pages.includes(pageFromUrl()))n=pageFromUrl();
-if(location.protocol==='file:')document.querySelector('#saveHTML').hidden=true;
+if(location.protocol==='file:' && $('#saveHTML'))$('#saveHTML').hidden=true;
 draw();

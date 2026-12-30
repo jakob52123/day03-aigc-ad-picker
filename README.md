@@ -1,16 +1,16 @@
 # Day 03 · AIGC 广告选片
 
-**[在线选片](https://jakob52123.github.io/day03-aigc-ad-picker/?v=1.1.0)**　·　**[一键下载全部视频（36 条有声 MP4，约 480 MB）](https://github.com/jakob52123/day03-aigc-ad-picker/releases/download/v1.1.0/Day03-all-videos.zip)**　·　[下载单文件 HTML](https://github.com/jakob52123/day03-aigc-ad-picker/releases/latest/download/Day03-lecturer.html)　·　[下载来源表](https://github.com/jakob52123/day03-aigc-ad-picker/releases/latest/download/Day03-sources.csv)
+**[在线选片](https://jakob52123.github.io/day03-aigc-ad-picker/?v=1.2.0)**　·　**[一键下载全部视频（36 条有声 MP4，约 480 MB）](https://github.com/jakob52123/day03-aigc-ad-picker/releases/download/v1.1.0/Day03-all-videos.zip)**　·　[下载单文件 HTML](https://github.com/jakob52123/day03-aigc-ad-picker/releases/latest/download/Day03-lecturer.html)　·　[下载来源表](https://github.com/jakob52123/day03-aigc-ad-picker/releases/latest/download/Day03-sources.csv)
 
 讲师可在浏览器里查看 36 条候选，按 12 个课件位置分别三选一。无需安装软件或登录 GitHub。
 
-1. 点击小图切换候选，点大图打开原平台观看。部分视频需要平台登录或相应网络环境。
-2. 回到选片页点「选这条」。第 10 页的左片会联动第 11 页的三张关键帧。
+1. 点大图的播放键或任意小图，直接在选片页观看有声视频。点关键位置按钮可跳到示范段落。只有点「原帖」时才会打开第三方平台。
+2. 点「选这条」。第 10 页的左片会联动第 11 页的三张关键帧。
 3. 用「看课件效果」核对位置。在「已选清单」中复制或导出 TXT，发给课程制作人。
 
 **离线选片**　完整解压 ZIP 后，用浏览器打开 `Day03/index.html`。36 个有声 MP4 位于 `Day03/video/`，来源表位于 `Day03/sources.csv`。请保留这些文件的相对位置。
 
-单文件 HTML 内含图片和课件示意，看片需要联网。选择保存在当前浏览器，不会自动发送给任何人。换设备前请先导出。
+单文件 HTML 内含图片和课件示意，联网后从同一个 GitHub Pages 网站播放视频。选择保存在当前浏览器，不会自动发送给任何人。换设备前请先导出。
 
 ## 选片范围
 
@@ -25,7 +25,7 @@
 
 ## 开发
 
-直接打开仓库根目录的 `index.html` 即可。页面由 `src/` 中的界面、逻辑和数据构成。修改后运行 `python3 build.py` 重新生成，脚本仅依赖 Python 标准库。
+直接打开仓库根目录的 `index.html` 即可。页面由 `src/` 中的界面、逻辑和数据构成。网页使用的 H.264 视频在 `media/`，按页码和位置编号，保留原音轨。修改后运行 `python3 build.py` 重新生成，脚本仅依赖 Python 标准库。
 
 ## 许可与署名
 
