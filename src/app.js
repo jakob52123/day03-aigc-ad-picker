@@ -11,7 +11,8 @@ const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(2).padS
 const items=(p,k)=>films.filter(f=>f.page===p&&f.code[0]===k),get=(p,c)=>films.find(f=>f.page===p&&f.code===c);
 const picks={},view={},key=p=>'d03_shortlist_lecturer_p'+p+'_r1',current=(p,k)=>get(p,view[p][k]),saved=(p,k)=>get(p,picks[p][k]);
 const emptyText={11:'跟随 P10',12:'目录'},now=()=>selectable.reduce((sum,p)=>sum+slots.filter(k=>saved(p,k)).length,0);
-const loc=(p,k)=>(p===10?(k==='A'?'左框':'右框'):(k==='A'?'右侧第一框 · 国内':'右侧第二框 · 海外'));
+const loc=(p,k)=>(p===10?(k==='A'?'左框 · 下单':'右框 · 其他转化'):(k==='A'?'右侧第一框 · 国内':'右侧第二框 · 海外'));
+const heat=f=>f.heatText||(f.likeText+' 赞');
 const nameOnly=f=>f.name.split('｜')[0];
 const goBy=(p,d)=>pages[pages.indexOf(p)+d];
 
@@ -167,9 +168,9 @@ function swap(k,code,autoplay=true){
 }
 function dock(k){
   const panel=$('#'+k),f=current(n,k);
-  const label=n===10?(k==='A'?'下单':'到店'):(k==='A'?'国内':'海外');
+  const label=n===10?(k==='A'?'下单':'其他转化'):(k==='A'?'国内':'海外');
   const side=k==='A'?'左':'右';
-  const cards=items(n,k).map(c=>'<button class="option" data-id="'+c.code+'" aria-label="播放 '+c.code+' '+esc(c.name)+'" title="'+esc(c.name)+' · '+c.time+' · '+esc(c.strength)+'"><img src="'+img(c.pic)+'" alt=""><span class="desc"><b>'+esc(nameOnly(c))+'</b><span class="meta"><span class="id">'+c.code+'</span><span class="liketag">'+esc(c.likeText)+' 赞</span></span></span></button>').join('');
+  const cards=items(n,k).map(c=>'<button class="option" data-id="'+c.code+'" aria-label="播放 '+c.code+' '+esc(c.name)+'" title="'+esc(c.name)+' · '+c.time+' · '+esc(c.strength)+'"><img src="'+img(c.pic)+'" alt=""><span class="desc"><b>'+esc(nameOnly(c))+'</b><span class="meta"><span class="id">'+c.code+'</span><span class="liketag">'+esc(heat(c))+'</span></span></span></button>').join('');
   panel.innerHTML='<div class="row"><span class="pos">'+side+' · '+label+'</span><b class="name" title="'+esc(f.name)+'">'+esc(f.name)+'</b>'+
       '<button class="restore" hidden></button><button class="action"></button></div><div class="options">'+cards+'</div>'+
       '<div class="info"><button class="jump" title="'+esc(f.strength)+'">▶ '+esc(f.cta)+' <time>'+fmt(f.cue)+'</time></button><a class="original" href="'+esc(f.origin)+'" target="_blank" rel="noopener noreferrer">'+esc(f.source)+'原帖 ↗</a></div>';
@@ -211,17 +212,17 @@ function showList(){
 function output(){
  const lines=['Day 03 · 讲师选片回执　'+now()+' / 12','未确认的位置标记为待选。'];
  for(const p of selectable){
- lines.push('','P'+p+'　'+P[p]);for(const k of slots){const c=saved(p,k);lines.push(loc(p,k)+'　'+(c?c.code+'　'+c.name+'　'+c.source+' · '+c.likeText+' 赞':'待选'));if(c)lines.push(c.origin)}
+ lines.push('','P'+p+'　'+P[p]);for(const k of slots){const c=saved(p,k);lines.push(loc(p,k)+'　'+(c?c.code+'　'+c.name+'　'+c.source+' · '+heat(c):'待选'));if(c)lines.push(c.origin)}
  if(p===10&&saved(p,'A'))lines.push('','P11　三帧拆解',...saved(p,'A').frames.map(([t,f,cap])=>fmt(t)+'　'+cap))}
  return lines.join('\n')
 }
 function showSources(){
  mode='sources';stop();$('#title').textContent='作品来源 · '+films.length+' 条';
  $('#tools').innerHTML='<button id="csv" class="go">下载来源表 ↓</button>';
- $('#pan').innerHTML='<div class="pageSources"><p>每个位置按作品点赞数从高到低排列。点击片名回到课件，点击平台到原帖观看。赞数记录于 2026-12-30，平台显示的「万」为约数。</p>'+selectable.map(p=>'<div class="sourceSect"><b>P'+p+'　'+P[p]+'</b><small>'+(p===10?'A 下单　/　B 到店':'A 国内　/　B 海外')+'</small></div>'+films.filter(f=>f.page===p).map(f=>'<div class="sourceRow"><span class="oid">P'+p+' '+f.code+'</span><img src="'+img(f.pic)+'" alt=""><button data-film="'+p+f.code+'"><b>'+esc(f.name)+'</b><small>'+esc(f.author)+' · '+f.time+'</small></button><span class="hits">'+esc(f.likeText)+' 赞</span><a href="'+esc(f.origin)+'" rel="noopener noreferrer" target="_blank">'+esc(f.source)+' ↗</a></div>').join('')).join('')+'</div>';$('#modal').showModal()
+ $('#pan').innerHTML='<div class="pageSources"><p>每个位置按热度优先排列（公开点赞优先，官方示例标明出处）。点击片名回到课件，点击平台到原帖观看。数据核对于 2026-12-31，平台显示的「万」为约数。</p>'+selectable.map(p=>'<div class="sourceSect"><b>P'+p+'　'+P[p]+'</b><small>'+(p===10?'A 下单　/　B 其他转化':'A 国内　/　B 海外')+'</small></div>'+films.filter(f=>f.page===p).map(f=>'<div class="sourceRow"><span class="oid">P'+p+' '+f.code+'</span><img src="'+img(f.pic)+'" alt=""><button data-film="'+p+f.code+'"><b>'+esc(f.name)+'</b><small>'+esc(f.author)+' · '+f.time+'</small></button><span class="hits">'+esc(heat(f))+'</span><a href="'+esc(f.origin)+'" rel="noopener noreferrer" target="_blank">'+esc(f.source)+' ↗</a></div>').join('')).join('')+'</div>';$('#modal').showModal()
 }
 function sourceFile(){
- const r=[['课件页','类别','位置','编号','片名','分组','平台','作者','赞数（按显示值折算）','作品页显示','时长','关键位置','来源','采集日期'],...films.map(f=>['P'+f.page,P[f.page],loc(f.page,f.code[0]),f.code,f.name,f.market,f.source,f.author,f.likes,f.likeText,f.time,fmt(f.cue),f.origin,'2026-12-30'])];
+ const r=[['课件页','类别','位置','编号','片名','分组','平台','作者','赞数（按显示值折算）','作品页热度/出处','时长','关键位置','来源','采集日期'],...films.map(f=>['P'+f.page,P[f.page],loc(f.page,f.code[0]),f.code,f.name,f.market,f.source,f.author,f.likes,heat(f),f.time,fmt(f.cue),f.origin,'2026-12-31'])];
  const txt=r.map(row=>row.map(v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n');
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob(['\ufeff',txt],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='Day03_影片来源.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
 }

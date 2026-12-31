@@ -20,14 +20,22 @@ def build(*, offline=False):
             group = [f for f in films if f['page'] == page and f['code'][0] == side]
             assert [f['code'] for f in group] == [side+str(i) for i in range(1, 4)]
             assert group == sorted(group, key=lambda f: -f['likes'])
+    allowed_hosts = {
+        'www.douyin.com', 'www.youtube.com', 'www.bilibili.com',
+        'www.tiktok.com', 'higgsfield.ai', 'pika.art',
+        'promptgather.io', 'www.magnific.com', 'www.imagine.art',
+        'jimeng.jianying.com',
+    }
     for f in films:
         if f['page'] == 10 and f['code'].startswith('B'):
             assert not re.search(r'预告片|预约新剧|漫剧|预约卡|新剧上线|续集预告', f['name'] + f['title'] + f['sell'])
+        assert not re.search(r'정서불안 김햄찌|뚱시바|Wiggle Wiggle|Sevenbrau|Salady|IN-N-OUT|Affogato|Veo3 Launches|林北手机', f['name'] + f['author'] + f['title'])
         url = urlsplit(f['origin'])
-        assert url.scheme == 'https' and url.netloc in {'www.douyin.com', 'www.youtube.com', 'www.bilibili.com'}
-        assert re.fullmatch(r'[a-zA-Z0-9_-]+', f['id'])
-        assert f['likes'] >= 1000, f['name']
-        assert not f.get('file') and f['cue'] < f['sec']
+        assert url.scheme == 'https' and url.netloc in allowed_hosts, f['origin']
+        assert re.fullmatch(r'[a-zA-Z0-9_-]+', f['id']), f['id']
+        heat = f.get('heatText', '')
+        assert f['likes'] >= 1000 or any(k in heat for k in ('播放', '官方', '金奖')), (f['name'], f['likes'], heat)
+        assert not f.get('file') and f['cue'] < f['sec'], (f['name'], f['cue'], f['sec'])
         if f['page']==10 and f['code'][0]=='A':
             assert len(f['frames']) == 3
         for name in [f['pic']] + [a[1] for a in f['frames']]:

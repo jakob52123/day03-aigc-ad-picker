@@ -1,8 +1,8 @@
 # Day 03 · AIGC 广告选片
 
-**[在线选片](https://jakob52123.github.io/day03-aigc-ad-picker/?v=2.0.0)**　·　**[一键下载全部视频（36 条有声 MP4，约 258 MB）](https://github.com/jakob52123/day03-aigc-ad-picker/releases/download/v2.0.0/Day03-all-videos.zip)**　·　[下载单文件 HTML](https://github.com/jakob52123/day03-aigc-ad-picker/releases/latest/download/Day03-lecturer.html)　·　[下载来源表](https://github.com/jakob52123/day03-aigc-ad-picker/releases/latest/download/Day03-sources.csv)
+**[在线选片](https://jakob52123.github.io/day03-aigc-ad-picker/?v=2.1.0)**　·　**[一键下载全部视频（36 条有声 MP4，约 195 MB）](https://github.com/jakob52123/day03-aigc-ad-picker/releases/download/v2.1.0/Day03-all-videos.zip)**　·　[下载单文件 HTML](https://github.com/jakob52123/day03-aigc-ad-picker/releases/latest/download/Day03-lecturer.html)　·　[下载来源表](https://github.com/jakob52123/day03-aigc-ad-picker/releases/latest/download/Day03-sources.csv)
 
-打开就是课件。36 条候选直接在课件画框内播放，12 个位置各有 3 条。入选作品在采集时均超过 1,000 赞。无需安装软件或登录 GitHub。
+打开就是课件。36 条候选全部经逐帧与全音轨人工复核，直接在课件画框内播放，12 个位置各有 3 条。无需安装软件或登录 GitHub。
 
 1. 点课件里的播放键直接看片，点下方缩略图更换对应画框的视频。点时间码可跳到示范段落。
 2. 点「选这条」。第 10 页的左片会联动第 11 页的三张关键帧。
@@ -16,12 +16,12 @@
 
 | 原课件页 | 内容 |
 | --- | --- |
-| 10 / 11 | 转化目标与关键帧拆解。左侧看下单，右侧看到店 |
+| 10 / 11 | 转化目标与关键帧拆解。左侧看明确引导下单（含具体下单入口），右侧看其他转化（到店 / 预约直播 / 访问官网） |
 | 12 | 四种表现形式的目录 |
-| 13–16 | 产品展示、卖点直推、体验分享、剧情演绎 |
-| 18 | AI 创作的 UGC 风格广告，不能当作真实消费者证言 |
+| 13–16 | 产品展示、卖点直推、体验分享、剧情演绎（按课件讲法逐条核对归类） |
+| 18 | 真实人物风格的 AI UGC 广告，不能当作真实消费者证言 |
 
-按同一位置候选作品的公开点赞数降序排列，采集于 2026 年 12 月 30 日。不同平台的数字口径有差异，「万」为平台显示的约数。候选含创作者概念样片，未逐条核实电视投放。
+按同一位置候选作品的热度优先排列（公开点赞优先，高播放官片与 AI 平台官方示例标明出处），数据核对于 2026 年 12 月 31 日。不同平台的数字口径有差异，「万」为平台显示的约数。候选含创作者概念样片与平台官方示例，未逐条核实电视投放。
 
 ## 开发
 
